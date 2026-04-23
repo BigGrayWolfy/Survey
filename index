@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>"十五五"青年员工座谈会 · 问卷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3ECDD;
+    --paper-2:#EDE4D1;
+    --ink:#141414;
+    --ink-soft:#2C2A26;
+    --muted:#6E675A;
+    --line:#1A1A1A;
+    --wine:#6B1F2E;
+    --wine-hover:#8B2F3F;
+    --ochre:#B8873A;
+    --ochre-soft:#D9B56B;
+    --green:#3F5A3D;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:'Noto Sans SC',system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.65;
+    font-weight:400;
+    letter-spacing:.01em;
+    background-image:
+      radial-gradient(circle at 20% 10%,rgba(107,31,46,.04) 0%,transparent 50%),
+      radial-gradient(circle at 80% 80%,rgba(184,135,58,.05) 0%,transparent 50%);
+  }
+  .shell{max-width:760px;margin:0 auto;padding:44px 28px 120px;position:relative}
+  @media(max-width:560px){.shell{padding:28px 18px 100px}}
+
+  /* ========= HEADER ========= */
+  .masthead{border-top:3px double var(--line);border-bottom:1px solid var(--line);padding:24px 0 20px;margin-bottom:36px;position:relative}
+  .mast-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-family:'Noto Serif SC',serif;color:var(--muted);font-size:12.5px;letter-spacing:.15em;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px;font-weight:500}
+  .mast-top span:last-child{text-align:right}
+  .kicker{font-family:'Noto Serif SC',serif;font-weight:500;font-size:13px;letter-spacing:.4em;color:var(--wine);margin-bottom:10px;text-transform:uppercase}
+  h1.title{font-family:'Noto Serif SC',serif;font-weight:900;font-size:clamp(30px,6vw,46px);line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
+  h1.title .fifteen{color:var(--wine);font-family:'Noto Serif SC',serif;font-style:italic;font-weight:700;margin:0 .1em}
+  .subtitle{margin-top:14px;font-size:15px;color:var(--muted);max-width:560px}
+
+  /* ========= TABS ========= */
+  .tabs{display:flex;gap:0;margin:36px 0 28px;border-bottom:1px solid var(--line)}
+  .tab{flex:1;background:none;border:none;cursor:pointer;padding:14px 10px;font-family:'Noto Serif SC',serif;font-size:15px;font-weight:500;color:var(--muted);position:relative;transition:color .2s;letter-spacing:.05em}
+  .tab[aria-selected="true"]{color:var(--ink)}
+  .tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--wine)}
+  .tab:hover{color:var(--ink)}
+
+  /* ========= QUESTIONS ========= */
+  .question{margin-bottom:48px;position:relative}
+  .q-head{display:flex;gap:18px;align-items:baseline;margin-bottom:6px}
+  .q-num{font-family:'Noto Serif SC',serif;font-style:italic;font-weight:700;font-size:44px;line-height:1;color:var(--wine);flex-shrink:0;width:44px}
+  .q-title{font-family:'Noto Serif SC',serif;font-weight:700;font-size:18px;line-height:1.5;color:var(--ink)}
+  .q-inst{margin:4px 0 18px 62px;font-size:13px;color:var(--muted);font-family:'Noto Serif SC',serif;font-weight:400}
+  @media(max-width:560px){
+    .q-num{font-size:34px;width:34px}
+    .q-inst{margin-left:52px}
+  }
+
+  .options{margin-left:62px;display:flex;flex-direction:column;gap:8px}
+  @media(max-width:560px){.options{margin-left:0}}
+
+  .opt{
+    display:flex;gap:14px;align-items:flex-start;
+    padding:14px 16px;
+    background:var(--paper-2);
+    border:1px solid transparent;
+    border-left:3px solid transparent;
+    cursor:pointer;
+    transition:all .18s ease;
+    font-size:14.5px;
+    line-height:1.55;
+    user-select:none;
+  }
+  .opt:hover{background:#E6DCC5;border-left-color:var(--ochre)}
+  .opt.selected{background:#fff;border-color:var(--line);border-left-color:var(--wine)}
+  .opt.disabled{opacity:.45;cursor:not-allowed}
+  .opt.disabled:hover{background:var(--paper-2);border-left-color:transparent}
+
+  .opt-mark{
+    flex-shrink:0;
+    width:28px;height:28px;
+    border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Noto Serif SC',serif;
+    font-weight:700;font-style:italic;
+    font-size:16px;
+    background:var(--paper);
+    color:var(--muted);
+    transition:all .18s;
+  }
+  .opt.selected .opt-mark{background:var(--wine);color:#F3ECDD;border-color:var(--wine)}
+  .opt.multi .opt-mark{border-radius:0;font-size:14px}
+  .opt.multi.selected .opt-mark::after{content:"✓"}
+  .opt.multi.selected .opt-mark{font-size:0}
+  .opt.multi.selected .opt-mark::after{font-size:14px;font-style:normal}
+
+  .opt-text{flex:1}
+
+  /* ========= TEXTAREA ========= */
+  .ta-wrap{margin-left:62px}
+  @media(max-width:560px){.ta-wrap{margin-left:0}}
+  textarea{
+    width:100%;
+    min-height:110px;
+    padding:14px 16px;
+    font-family:'Noto Sans SC',sans-serif;
+    font-size:14.5px;
+    line-height:1.6;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    color:var(--ink);
+    resize:vertical;
+    transition:background .18s;
+  }
+  textarea:focus{outline:none;background:#fff}
+
+  /* ========= NAME FIELD ========= */
+  .name-row{margin-bottom:28px;display:flex;gap:14px;align-items:center;padding-bottom:20px;border-bottom:1px dashed var(--muted)}
+  .name-row label{font-family:'Noto Serif SC',serif;font-size:14px;color:var(--muted);white-space:nowrap}
+  .name-row input{
+    flex:1;
+    padding:8px 12px;
+    font-family:'Noto Sans SC',sans-serif;
+    font-size:14px;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+  }
+  .name-row input:focus{outline:none;border-bottom-color:var(--wine)}
+
+  /* ========= SUBMIT ========= */
+  .submit-row{margin-top:56px;padding-top:28px;border-top:3px double var(--line);display:flex;flex-direction:column;gap:14px;align-items:center}
+  .btn{
+    font-family:'Noto Serif SC',serif;
+    font-size:15px;
+    font-weight:500;
+    letter-spacing:.3em;
+    padding:14px 44px;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    cursor:pointer;
+    transition:all .2s;
+    text-transform:uppercase;
+  }
+  .btn:hover{background:var(--wine);letter-spacing:.4em}
+  .btn:disabled{background:var(--muted);cursor:wait;letter-spacing:.3em}
+  .msg{font-size:13px;color:var(--wine);font-family:'Noto Serif SC',serif;min-height:20px}
+  .msg.ok{color:var(--green)}
+
+  /* ========= RESULTS ========= */
+  .results-meta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:32px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+  .count-num{font-family:'Noto Serif SC',serif;font-style:italic;font-weight:700;font-size:54px;color:var(--wine);line-height:1}
+  .count-label{font-family:'Noto Serif SC',serif;font-size:13px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+  .refresh-btn{background:none;border:1px solid var(--line);padding:8px 18px;font-family:'Noto Serif SC',serif;font-size:13px;cursor:pointer;color:var(--ink);transition:all .2s;letter-spacing:.1em}
+  .refresh-btn:hover{background:var(--ink);color:var(--paper)}
+
+  .r-block{margin-bottom:44px}
+  .r-title{font-family:'Noto Serif SC',serif;font-weight:700;font-size:16px;margin-bottom:4px;color:var(--ink);display:flex;gap:14px;align-items:baseline}
+  .r-title .r-num{font-family:'Noto Serif SC',serif;font-style:italic;color:var(--wine);font-size:24px;font-weight:700}
+  .r-type{font-size:12.5px;color:var(--muted);margin-bottom:14px;margin-left:38px;font-family:'Noto Serif SC',serif;font-weight:400}
+
+  .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:13.5px;line-height:1.45}
+  .bar-rank{font-family:'Noto Serif SC',serif;font-style:italic;font-weight:700;color:var(--wine);width:24px;flex-shrink:0;font-size:18px}
+  .bar-label{flex:1;color:var(--ink-soft)}
+  .bar-vis{flex:0 0 180px;height:8px;background:var(--paper-2);position:relative;overflow:hidden}
+  @media(max-width:560px){.bar-vis{flex-basis:90px}}
+  .bar-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--wine),var(--ochre));transition:width .6s ease}
+  .bar-score{flex-shrink:0;font-family:'Noto Serif SC',serif;font-weight:700;color:var(--muted);min-width:60px;text-align:right;font-size:13px}
+
+  .rank-breakdown{display:inline-flex;gap:8px;margin-left:8px;font-family:'Noto Serif SC',serif;font-size:12px;color:var(--muted)}
+
+  .text-list{display:flex;flex-direction:column;gap:14px;margin-left:38px}
+  @media(max-width:560px){.text-list{margin-left:0}}
+  .text-item{
+    padding:14px 16px;
+    background:var(--paper-2);
+    border-left:3px solid var(--ochre);
+    font-size:14px;
+    line-height:1.65;
+    color:var(--ink-soft);
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  .text-item .by{display:block;margin-top:8px;font-family:'Noto Sans SC',sans-serif;font-size:12px;color:var(--muted)}
+
+  .empty{color:var(--muted);font-family:'Noto Sans SC',sans-serif;padding:20px 0;text-align:center;font-size:13px}
+
+  /* ========= LOADING / CONFIRM ========= */
+  .confirm-card{
+    background:#fff;
+    border:1px solid var(--line);
+    padding:40px 28px;
+    text-align:center;
+    margin:40px 0;
+    position:relative;
+  }
+  .confirm-card::before{content:"";position:absolute;top:6px;left:6px;right:6px;bottom:6px;border:1px solid var(--ochre-soft);pointer-events:none}
+  .confirm-icon{font-family:'Noto Serif SC',serif;font-size:64px;color:var(--wine);line-height:1;margin-bottom:14px;font-style:italic}
+  .confirm-title{font-family:'Noto Serif SC',serif;font-size:22px;font-weight:700;margin-bottom:10px}
+  .confirm-text{color:var(--muted);font-size:14px;margin-bottom:24px}
+  .confirm-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .link-btn{background:none;border:none;cursor:pointer;font-family:'Noto Serif SC',serif;font-size:13px;color:var(--wine);text-decoration:underline;text-underline-offset:4px;letter-spacing:.05em;padding:6px 12px}
+  .link-btn:hover{color:var(--ink)}
+
+  /* ========= EXPORT ========= */
+  .export-row{margin-top:40px;padding-top:24px;border-top:1px dashed var(--muted);display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+  /* ========= FOOTER ========= */
+  footer{margin-top:80px;padding-top:20px;border-top:1px solid var(--line);text-align:center;font-family:'Noto Serif SC',serif;color:var(--muted);font-size:12.5px;letter-spacing:.15em}
+
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="masthead">
+    <div class="mast-top">
+      <span id="today-date"></span>
+      <span>仅供内部讨论使用</span>
+    </div>
+    <div class="kicker">"十五五"青年员工座谈会</div>
+    <h1 class="title">问卷 <span class="fifteen">·</span> 征集青年声音</h1>
+    <p class="subtitle">围绕"十五五"规划落实、组织活力与青年成长,听取青年员工的真实想法。您的回答将汇入集体讨论材料。</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="form">填 写 问 卷</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="results">汇 总 结 果</button>
+  </div>
+
+  <!-- ========== FORM VIEW ========== -->
+  <section id="view-form">
+    <div class="name-row">
+      <label for="name">署名</label>
+      <input id="name" type="text" placeholder="选填 — 留空即匿名">
+    </div>
+
+    <div id="questions-container"></div>
+
+    <div class="submit-row">
+      <button class="btn" id="submit-btn">提 交</button>
+      <div class="msg" id="submit-msg"></div>
+    </div>
+  </section>
+
+  <!-- ========== RESULTS VIEW ========== -->
+  <section id="view-results" class="hidden">
+    <div class="results-meta">
+      <div>
+        <div class="count-num" id="count-num">0</div>
+        <div class="count-label">份有效回答</div>
+      </div>
+      <button class="refresh-btn" id="refresh-btn">刷 新</button>
+    </div>
+    <div id="results-container"></div>
+
+    <div class="export-row">
+      <button class="link-btn" id="export-csv">导出表格</button>
+      <button class="link-btn" id="export-json">导出备份</button>
+    </div>
+  </section>
+
+  <footer>
+    中国国际经济咨询有限公司 · 仅供内部讨论使用
+  </footer>
+</div>
+
+<script>
+// ================= QUESTIONS DATA =================
+const QUESTIONS = [
+  {
+    id:'q1', type:'rank', num:3,
+    title:'您认为青年员工在推动公司落实"十五五"规划中,最能在以下哪些方面发挥独特作用?',
+    instruction:'请选择您认为最重要的 3 项,并按重要性排序',
+    options:[
+      '作为创新驱动的先锋,在新业务、新技术、新方法探索中提出新想法、勇于试错',
+      '作为数字化转型的生力军,快速学习并应用数字化、智能化工具提升工作效能',
+      '作为文化活力的载体,积极传播正能量,增强团队凝聚与协同',
+      '作为战略执行的基层触点,立足岗位精益求精,将规划目标转化为扎实行动',
+      '作为内外沟通的桥梁,以青年视角洞察客户与市场新需求,促进业务改进',
+      '作为持续学习的主力,快速更新知识储备,带动团队能力提升',
+    ]
+  },
+  {
+    id:'q2', type:'multi', max:3,
+    title:'在提升公司核心竞争力与组织活力方面,您认为当前最需改进的环节是?',
+    instruction:'请选择不超过 3 项',
+    options:[
+      '决策流程与响应速度',
+      '跨部门、跨层级的协同与信息共享机制',
+      '鼓励创新、宽容失败的制度与文化环境',
+      '绩效激励与价值贡献的精准匹配',
+      '员工(特别是青年)的职业发展通道清晰度与支持体系',
+      '企业战略目标向个人工作任务的有效传导与解读',
+    ]
+  },
+  {
+    id:'q3', type:'rank', num:3,
+    title:'为助力您在"十五五"期间更好成长成才,您最希望公司优先在以下哪些方面加强支持?',
+    instruction:'请选择最关注的 3 项,并按优先级排序',
+    options:[
+      '提供更多跨领域、跨专业的系统性培训与学习资源',
+      '增加参与重大项目、轮岗锻炼的机会与清晰路径',
+      '明确并拓宽专业技术/管理双通道发展路径',
+      '加强对青年骨干的培训辅导',
+      '优化薪酬福利与长期激励,增强生活保障',
+      '改善工作条件与氛围,提供更灵活的工作安排可能',
+      '丰富文体活动与团队建设,关注心理健康',
+    ]
+  },
+  {
+    id:'q4', type:'rank', num:3,
+    title:'为营造"青春勇担当"的团队氛围、激发青年创新创造活力,您认为以下哪些措施最为有效?',
+    instruction:'请选择最认可的 3 项,并按有效性排序',
+    options:[
+      '设立专项奖励金,鼓励新业务孵化',
+      '定期举办青年论坛、案例分享、业务培训等活动',
+      '建立更灵活的跨部门、跨业务领域的人才借调机制',
+      '在团队中赋予青年更多责任与授权,鼓励牵头负责',
+      '建设开放共享的知识管理平台与创新交流社区',
+      '明确并落实创新容错机制,减轻怕犯错心理',
+    ]
+  },
+  {
+    id:'q5', type:'text',
+    title:'您认为青年员工在主动融入"十五五"大局过程中,个人层面可能面临哪些主要困难或困惑?需要公司或团组织提供何种帮助?',
+    instruction:'开放回答'
+  },
+  {
+    id:'q6', type:'text',
+    title:'围绕公司"咨询主业深化、新业务拓展、管理提升、数字化转型"等重点方向,您对"十五五"期间公司发展有何具体建议?',
+    instruction:'可任选 1-2 个您最关注的领域简述'
+  },
+  {
+    id:'q7', type:'text',
+    title:'关于本次座谈会,您还有其他希望讨论的内容或建议吗?',
+    instruction:'开放回答'
+  }
+];
+
+// ================= STATE =================
+const state = {
+  answers: {}  // {q1: [0,2,3], q2: [1,4], q5: "text", ...}
+};
+
+// ================= RENDER FORM =================
+function renderForm(){
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  QUESTIONS.forEach((q, qIdx) => {
+    const qEl = document.createElement('div');
+    qEl.className = 'question';
+    qEl.dataset.qid = q.id;
+
+    const head = document.createElement('div');
+    head.className = 'q-head';
+    head.innerHTML = `
+      <div class="q-num">${String(qIdx+1).padStart(2,'0')}</div>
+      <div class="q-title">${q.title}</div>
+    `;
+    qEl.appendChild(head);
+
+    const inst = document.createElement('div');
+    inst.className = 'q-inst';
+    inst.textContent = '— ' + q.instruction;
+    qEl.appendChild(inst);
+
+    if(q.type === 'text'){
+      const wrap = document.createElement('div');
+      wrap.className = 'ta-wrap';
+      const ta = document.createElement('textarea');
+      ta.placeholder = '请输入您的回答…';
+      ta.addEventListener('input', e => {
+        state.answers[q.id] = e.target.value;
+      });
+      wrap.appendChild(ta);
+      qEl.appendChild(wrap);
+    } else {
+      const opts = document.createElement('div');
+      opts.className = 'options';
+      q.options.forEach((txt, oIdx) => {
+        const opt = document.createElement('div');
+        opt.className = 'opt' + (q.type === 'multi' ? ' multi' : '');
+        opt.dataset.idx = oIdx;
+        opt.innerHTML = `<div class="opt-mark"></div><div class="opt-text">${txt}</div>`;
+        opt.addEventListener('click', () => toggleOption(q, oIdx, opts));
+        opts.appendChild(opt);
+      });
+      qEl.appendChild(opts);
+      state.answers[q.id] = []; // initialize
+    }
+
+    container.appendChild(qEl);
+  });
+}
+
+function toggleOption(q, oIdx, optsEl){
+  const current = state.answers[q.id] || [];
+  const existingPos = current.indexOf(oIdx);
+  if(existingPos !== -1){
+    // deselect
+    current.splice(existingPos, 1);
+  } else {
+    const limit = q.type === 'rank' ? q.num : q.max;
+    if(current.length >= limit) return; // can't select more
+    current.push(oIdx);
+  }
+  state.answers[q.id] = current;
+  refreshOptionVisuals(q, optsEl);
+}
+
+function refreshOptionVisuals(q, optsEl){
+  const current = state.answers[q.id] || [];
+  const limit = q.type === 'rank' ? q.num : q.max;
+  optsEl.querySelectorAll('.opt').forEach((optEl) => {
+    const idx = parseInt(optEl.dataset.idx, 10);
+    const pos = current.indexOf(idx);
+    const mark = optEl.querySelector('.opt-mark');
+    if(pos !== -1){
+      optEl.classList.add('selected');
+      optEl.classList.remove('disabled');
+      if(q.type === 'rank'){
+        mark.textContent = pos + 1;
+      }
+    } else {
+      optEl.classList.remove('selected');
+      if(q.type === 'rank'){
+        mark.textContent = '';
+      } else {
+        mark.textContent = '';
+      }
+      if(current.length >= limit){
+        optEl.classList.add('disabled');
+      } else {
+        optEl.classList.remove('disabled');
+      }
+    }
+  });
+}
+
+// ================= SUBMIT =================
+async function handleSubmit(){
+  const msgEl = document.getElementById('submit-msg');
+  const btn = document.getElementById('submit-btn');
+
+  // Validate
+  const missing = [];
+  QUESTIONS.forEach((q, idx) => {
+    if(q.type === 'rank'){
+      if(!state.answers[q.id] || state.answers[q.id].length !== q.num){
+        missing.push(idx + 1);
+      }
+    } else if(q.type === 'multi'){
+      if(!state.answers[q.id] || state.answers[q.id].length === 0){
+        missing.push(idx + 1);
+      }
+    }
+    // text questions are optional
+  });
+
+  if(missing.length){
+    msgEl.classList.remove('ok');
+    msgEl.textContent = `请完成第 ${missing.join('、')} 题(排序题需选满指定数量)`;
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '提 交 中 …';
+  msgEl.textContent = '';
+
+  const name = document.getElementById('name').value.trim();
+  const payload = {
+    name: name,
+    submittedAt: new Date().toISOString(),
+    answers: JSON.parse(JSON.stringify(state.answers))
+  };
+
+  try{
+    const id = 'response:' + Date.now() + ':' + Math.random().toString(36).slice(2,8);
+    const result = await window.storage.set(id, JSON.stringify(payload), true);
+    if(!result) throw new Error('storage failed');
+    showConfirm();
+  } catch(err) {
+    console.error(err);
+    msgEl.classList.remove('ok');
+    msgEl.textContent = '提交出错,请重试。(' + err.message + ')';
+    btn.disabled = false;
+    btn.textContent = '提 交';
+  }
+}
+
+function showConfirm(){
+  const formView = document.getElementById('view-form');
+  formView.innerHTML = `
+    <div class="confirm-card">
+      <div class="confirm-icon">✓</div>
+      <div class="confirm-title">感谢您的参与</div>
+      <div class="confirm-text">您的回答已提交,将纳入座谈会讨论材料。</div>
+      <div class="confirm-actions">
+        <button class="link-btn" onclick="resetForm()">再填一份</button>
+        <button class="link-btn" onclick="switchTab('results')">查看汇总结果</button>
+      </div>
+    </div>
+  `;
+}
+
+function resetForm(){
+  state.answers = {};
+  const formView = document.getElementById('view-form');
+  formView.innerHTML = `
+    <div class="name-row">
+      <label for="name">署名</label>
+      <input id="name" type="text" placeholder="选填 — 留空即匿名">
+    </div>
+    <div id="questions-container"></div>
+    <div class="submit-row">
+      <button class="btn" id="submit-btn">提 交</button>
+      <div class="msg" id="submit-msg"></div>
+    </div>
+  `;
+  renderForm();
+  document.getElementById('submit-btn').addEventListener('click', handleSubmit);
+  window.scrollTo(0,0);
+}
+
+// ================= RESULTS =================
+async function loadResults(){
+  const container = document.getElementById('results-container');
+  container.innerHTML = '<div class="empty">加载中…</div>';
+
+  let responses = [];
+  try{
+    const list = await window.storage.list('response:', true);
+    if(list && list.keys){
+      for(const key of list.keys){
+        try{
+          const item = await window.storage.get(key, true);
+          if(item){
+            responses.push(JSON.parse(item.value));
+          }
+        } catch(e){ /* skip bad entry */ }
+      }
+    }
+  } catch(err){
+    container.innerHTML = `<div class="empty">读取失败: ${err.message}</div>`;
+    return;
+  }
+
+  // sort by submittedAt ascending
+  responses.sort((a,b) => (a.submittedAt||'').localeCompare(b.submittedAt||''));
+
+  document.getElementById('count-num').textContent = responses.length;
+  window._allResponses = responses;
+
+  if(responses.length === 0){
+    container.innerHTML = '<div class="empty">暂无回答 — 请先填写并提交问卷</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+  QUESTIONS.forEach((q, qIdx) => {
+    const block = document.createElement('div');
+    block.className = 'r-block';
+
+    const typeLabel = q.type === 'rank' ? `排序题 · 按加权得分排列(首选=${q.num}分,依次递减)` :
+                      q.type === 'multi' ? `多选题 · 最多 ${q.max} 项` : '开放问题';
+
+    block.innerHTML = `
+      <div class="r-title"><span class="r-num">${String(qIdx+1).padStart(2,'0')}</span><span>${q.title}</span></div>
+      <div class="r-type">— ${typeLabel}</div>
+    `;
+
+    if(q.type === 'rank' || q.type === 'multi'){
+      const stats = q.options.map((txt, i) => {
+        let score = 0, count = 0;
+        const rankCounts = [0, 0, 0, 0]; // for rank questions
+        responses.forEach(r => {
+          const ans = r.answers && r.answers[q.id];
+          if(!Array.isArray(ans)) return;
+          const pos = ans.indexOf(i);
+          if(pos !== -1){
+            count++;
+            if(q.type === 'rank'){
+              const weight = q.num - pos;
+              score += weight;
+              if(pos < rankCounts.length) rankCounts[pos]++;
+            } else {
+              score++;
+            }
+          }
+        });
+        return {i, txt, score, count, rankCounts};
+      });
+
+      const maxScore = Math.max(...stats.map(s=>s.score), 1);
+      stats.sort((a,b) => b.score - a.score);
+
+      stats.forEach((s, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        const widthPct = (s.score / maxScore) * 100;
+        let breakdownHtml = '';
+        if(q.type === 'rank'){
+          const parts = [];
+          const circled = ['①','②','③','④','⑤','⑥','⑦'];
+          for(let r=0; r<q.num; r++){
+            if(s.rankCounts[r] > 0){
+              parts.push(`<span>${circled[r]||(r+1)}×${s.rankCounts[r]}</span>`);
+            }
+          }
+          breakdownHtml = parts.length ? `<span class="rank-breakdown">${parts.join(' ')}</span>` : '';
+        }
+        const scoreLabel = q.type === 'rank' ? `${s.score} 分` : `${s.count}`;
+        row.innerHTML = `
+          <div class="bar-rank">${idx+1}</div>
+          <div class="bar-label">${s.txt}${breakdownHtml}</div>
+          <div class="bar-vis"><div class="bar-fill" style="width:${widthPct}%"></div></div>
+          <div class="bar-score">${scoreLabel}</div>
+        `;
+        block.appendChild(row);
+      });
+    } else {
+      // text
+      const list = document.createElement('div');
+      list.className = 'text-list';
+      let any = false;
+      responses.forEach(r => {
+        const t = r.answers && r.answers[q.id];
+        if(t && t.trim()){
+          any = true;
+          const item = document.createElement('div');
+          item.className = 'text-item';
+          item.textContent = t.trim();
+          const by = document.createElement('span');
+          by.className = 'by';
+          const date = r.submittedAt ? new Date(r.submittedAt).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
+          by.textContent = `— ${r.name || '匿名'} · ${date}`;
+          item.appendChild(by);
+          list.appendChild(item);
+        }
+      });
+      if(!any){
+        list.innerHTML = '<div class="empty">无填写</div>';
+      }
+      block.appendChild(list);
+    }
+
+    container.appendChild(block);
+  });
+}
+
+// ================= EXPORT =================
+function exportCSV(){
+  const responses = window._allResponses || [];
+  if(!responses.length){ alert('暂无数据'); return; }
+
+  // Build header
+  const headers = ['提交时间','署名'];
+  QUESTIONS.forEach((q, qi) => {
+    if(q.type === 'rank'){
+      for(let i=0;i<q.num;i++) headers.push(`第${qi+1}题_第${i+1}位`);
+    } else if(q.type === 'multi'){
+      q.options.forEach((_,oi)=>headers.push(`第${qi+1}题_选项${oi+1}`));
+    } else {
+      headers.push(`第${qi+1}题`);
+    }
+  });
+
+  const rows = [headers];
+  responses.forEach(r => {
+    const row = [r.submittedAt||'', r.name||''];
+    QUESTIONS.forEach(q => {
+      const ans = r.answers && r.answers[q.id];
+      if(q.type === 'rank'){
+        for(let i=0;i<q.num;i++){
+          if(Array.isArray(ans) && ans[i] !== undefined){
+            row.push(q.options[ans[i]] || '');
+          } else row.push('');
+        }
+      } else if(q.type === 'multi'){
+        q.options.forEach((_,oi)=>{
+          row.push(Array.isArray(ans) && ans.includes(oi) ? '1' : '');
+        });
+      } else {
+        row.push(ans || '');
+      }
+    });
+    rows.push(row);
+  });
+
+  const csv = rows.map(r => r.map(cell => {
+    const s = String(cell).replace(/"/g,'""');
+    return /[,"\n]/.test(s) ? `"${s}"` : s;
+  }).join(',')).join('\n');
+
+  // BOM for Excel Chinese compatibility
+  const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8;'});
+  downloadBlob(blob, `问卷汇总_${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+function exportJSON(){
+  const responses = window._allResponses || [];
+  if(!responses.length){ alert('暂无数据'); return; }
+  const blob = new Blob([JSON.stringify({questions:QUESTIONS,responses},null,2)], {type:'application/json'});
+  downloadBlob(blob, `问卷汇总_${new Date().toISOString().slice(0,10)}.json`);
+}
+
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ================= TABS =================
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t => {
+    t.setAttribute('aria-selected', t.dataset.tab === name ? 'true' : 'false');
+  });
+  document.getElementById('view-form').classList.toggle('hidden', name !== 'form');
+  document.getElementById('view-results').classList.toggle('hidden', name !== 'results');
+  if(name === 'results') loadResults();
+  window.scrollTo(0,0);
+}
+window.switchTab = switchTab;
+window.resetForm = resetForm;
+
+// ================= INIT =================
+document.addEventListener('DOMContentLoaded', () => {
+  // fill today's date in masthead
+  const d = new Date();
+  const dateEl = document.getElementById('today-date');
+  if(dateEl){
+    dateEl.textContent = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  }
+  renderForm();
+  document.getElementById('submit-btn').addEventListener('click', handleSubmit);
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => switchTab(t.dataset.tab));
+  });
+  document.getElementById('refresh-btn').addEventListener('click', loadResults);
+  document.getElementById('export-csv').addEventListener('click', exportCSV);
+  document.getElementById('export-json').addEventListener('click', exportJSON);
+});
+</script>
+</body>
+</html>
