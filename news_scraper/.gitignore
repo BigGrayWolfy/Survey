@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+output/*.csv
+output/*.json
+output/*.md
+!output/.gitkeep

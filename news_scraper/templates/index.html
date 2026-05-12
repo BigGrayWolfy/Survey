@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>中青报/中青网 团委·支部书记 报道检索</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{--ink:#1a1a1a;--paper:#f6f3ec;--wine:#6b1f2e;--line:#222;--muted:#666;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.55}
+  header{border-bottom:2px solid var(--line);padding:24px 28px 18px;background:#fff}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:.02em}
+  header p{margin:0;color:var(--muted);font-size:13px}
+  main{max-width:1200px;margin:0 auto;padding:24px}
+  .panel{background:#fff;border:1px solid var(--line);padding:18px 20px;margin-bottom:20px}
+  .panel h2{font-size:14px;margin:0 0 12px;letter-spacing:.06em;color:var(--wine)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;letter-spacing:.05em}
+  input[type=text],input[type=date],input[type=number],textarea{
+    width:100%;padding:8px 10px;border:1px solid #999;background:#fff;font:inherit;border-radius:0;
+  }
+  textarea{min-height:60px;resize:vertical}
+  .row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .row label{margin:0 8px 0 0;font-size:13px;color:var(--ink)}
+  button{background:var(--wine);color:#fff;border:0;padding:10px 22px;font:inherit;cursor:pointer;letter-spacing:.1em}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  button:hover{filter:brightness(1.1)}
+  .progress{margin-top:14px;font-size:13px;color:var(--muted);font-family:ui-monospace,monospace}
+  .progress .bar{height:6px;background:#e6e0d2;margin-top:6px;position:relative}
+  .progress .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--wine);width:0;transition:width .3s}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+  th,td{padding:8px 10px;border-bottom:1px solid #ddd;vertical-align:top;text-align:left}
+  th{background:#efe9d7;font-weight:600;border-bottom:2px solid var(--line);position:sticky;top:0}
+  tr:hover td{background:#faf6e9}
+  td.title a{color:var(--ink);text-decoration:none;font-weight:600}
+  td.title a:hover{color:var(--wine);text-decoration:underline}
+  td.snippet{color:var(--muted);max-width:340px}
+  .tag{display:inline-block;padding:1px 6px;background:#efe9d7;border:1px solid #c8bf9c;font-size:11px;margin:1px 2px 0 0}
+  .tag.ent{background:#e0e8d8;border-color:#a8b896}
+  .toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+  .meta{color:var(--muted);font-size:12px}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>中国青年报 / 中国青年网 — 团委·支部书记 报道检索</h1>
+  <p>多引擎站内搜索（中国青年网 + Baidu + Bing），按关键词与日期聚合、去重、打分。</p>
+</header>
+
+<main>
+  <form id="f" class="panel">
+    <h2>检索条件</h2>
+    <div class="grid">
+      <div>
+        <label>主关键词（用逗号、顿号或英文逗号分隔）</label>
+        <textarea name="keywords">{{ default_keywords }}</textarea>
+        <div class="hint">命中其中任一即纳入候选。</div>
+      </div>
+      <div>
+        <label>企业相关词（加分用，可留空）</label>
+        <textarea name="enterprise">{{ default_enterprise }}</textarea>
+        <div class="hint">用于识别"企业团委书记/支部书记"，命中则提分。</div>
+      </div>
+      <div>
+        <label>开始日期</label>
+        <input type="date" name="start" value="{{ default_start }}">
+      </div>
+      <div>
+        <label>结束日期</label>
+        <input type="date" name="end" value="{{ default_end }}">
+      </div>
+      <div>
+        <label>每引擎最大翻页数</label>
+        <input type="number" name="max_pages" value="5" min="1" max="20">
+      </div>
+      <div>
+        <label>引擎</label>
+        <div class="row">
+          <label><input type="checkbox" name="engines" value="youth_search" checked> 中青网站内</label>
+          <label><input type="checkbox" name="engines" value="baidu" checked> 百度 site:</label>
+          <label><input type="checkbox" name="engines" value="bing" checked> Bing site:</label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label><input type="checkbox" name="require_enterprise"> 仅保留企业相关</label>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button id="go" type="submit">开始检索</button>
+      <button id="stop" class="ghost" type="button" disabled>清空</button>
+      <span id="status" class="meta"></span>
+    </div>
+    <div class="progress" id="prog" style="display:none">
+      <div id="progMsg">准备中…</div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+  </form>
+
+  <div class="panel" id="resPanel" style="display:none">
+    <div class="toolbar">
+      <h2 style="margin:0">检索结果 <span id="count" class="meta"></span></h2>
+      <div>
+        <a id="dlCsv" class="ghost" href="#"><button class="ghost" type="button">导出 CSV</button></a>
+        <a id="dlJson" class="ghost" href="#"><button class="ghost" type="button">导出 JSON</button></a>
+        <a id="dlMd" class="ghost" href="#"><button class="ghost" type="button">导出 Markdown</button></a>
+      </div>
+    </div>
+    <div id="tableWrap"></div>
+  </div>
+</main>
+
+<script>
+const f = document.getElementById("f");
+const goBtn = document.getElementById("go");
+const stopBtn = document.getElementById("stop");
+const statusEl = document.getElementById("status");
+const prog = document.getElementById("prog");
+const progMsg = document.getElementById("progMsg");
+const progBar = document.getElementById("progBar");
+const resPanel = document.getElementById("resPanel");
+const tableWrap = document.getElementById("tableWrap");
+const countEl = document.getElementById("count");
+
+let pollTimer = null;
+let currentJob = null;
+
+f.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fd = new FormData(f);
+  const engines = fd.getAll("engines");
+  const payload = {
+    keywords: fd.get("keywords"),
+    enterprise: fd.get("enterprise"),
+    start: fd.get("start"),
+    end: fd.get("end"),
+    max_pages: fd.get("max_pages"),
+    engines: engines,
+    require_enterprise: !!fd.get("require_enterprise"),
+  };
+  goBtn.disabled = true; stopBtn.disabled = false;
+  resPanel.style.display = "none";
+  prog.style.display = "block";
+  progBar.style.width = "0%";
+  progMsg.textContent = "提交任务…";
+  statusEl.textContent = "";
+
+  const r = await fetch("/api/search", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload),
+  });
+  const j = await r.json();
+  currentJob = j.job_id;
+  pollTimer = setInterval(poll, 1500);
+});
+
+stopBtn.addEventListener("click", () => {
+  clearInterval(pollTimer);
+  resPanel.style.display = "none";
+  prog.style.display = "none";
+  goBtn.disabled = false; stopBtn.disabled = true;
+  statusEl.textContent = "已清空";
+});
+
+async function poll() {
+  if (!currentJob) return;
+  const r = await fetch(`/api/jobs/${currentJob}`);
+  if (!r.ok) return;
+  const j = await r.json();
+  const p = j.progress || {};
+  if (p.total) {
+    progBar.style.width = Math.min(100, Math.round(p.current / p.total * 100)) + "%";
+  }
+  progMsg.textContent = `[${p.stage || "..."}] ${p.current||0}/${p.total||0}  ${p.msg||""}`;
+  if (j.status === "done") {
+    clearInterval(pollTimer);
+    goBtn.disabled = false;
+    renderResults(j.articles);
+  } else if (j.status === "error") {
+    clearInterval(pollTimer);
+    goBtn.disabled = false;
+    progMsg.textContent = "出错：" + (j.error || "");
+  }
+}
+
+function renderResults(rows) {
+  resPanel.style.display = "block";
+  countEl.textContent = `共 ${rows.length} 条`;
+  document.getElementById("dlCsv").href = `/api/jobs/${currentJob}/export.csv`;
+  document.getElementById("dlJson").href = `/api/jobs/${currentJob}/export.json`;
+  document.getElementById("dlMd").href = `/api/jobs/${currentJob}/export.md`;
+  if (!rows.length) {
+    tableWrap.innerHTML = `<div class="empty">没有命中。可放宽关键词或扩大日期范围。</div>`;
+    return;
+  }
+  let h = `<table><thead><tr>
+    <th>#</th><th>标题 / 摘要</th><th>来源</th><th>日期</th>
+    <th>分</th><th>命中</th><th>引擎</th></tr></thead><tbody>`;
+  rows.forEach((a, i) => {
+    const tags = (a.keywords_hit||[]).map(k=>`<span class="tag">${k}</span>`).join("")
+              + (a.enterprise_hit||[]).map(k=>`<span class="tag ent">${k}</span>`).join("");
+    h += `<tr>
+      <td>${i+1}</td>
+      <td class="title">
+        <a href="${a.url}" target="_blank" rel="noopener">${escapeHtml(a.title)}</a>
+        <div class="snippet">${escapeHtml(a.snippet||"")}</div>
+      </td>
+      <td>${a.source}</td>
+      <td>${a.publish_date||"-"}</td>
+      <td>${a.score}</td>
+      <td>${tags}</td>
+      <td>${a.engine}</td>
+    </tr>`;
+  });
+  h += "</tbody></table>";
+  tableWrap.innerHTML = h;
+}
+
+function escapeHtml(s){
+  return (s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+}
+</script>
+</body>
+</html>
